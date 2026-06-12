@@ -1,2 +1,2 @@
-# Neural-Inference-Engine
-From-scratch C++ forward-pass inference engine. Implements matrix multiplication, ReLU, and Softmax without ML libraries. Loads PyTorch-exported weights. CUDA port planned.
+From-scratch neural network inference engine in C++ with a CUDA port 
+— forward pass, CPU optimization, and GPU kernel benchmarked against cuBLAS.
