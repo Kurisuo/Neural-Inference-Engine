@@ -3,8 +3,10 @@
 
 ## Objective
 
-    From scratch, develop a neural-network-inference engine in C++ and later implement a CUDA port 
-
+    Implement a feedfoward neural network (specifically a Multilayer Perceptron) from scratch in C++ & Python.
+    This project seeks to feed a computer a hand-written digit provided by the MNIST Database to check pixel brightness and
+    generate a vector of numerals responsible for representing the confidence of the network's guess of what the value written 
+    down was.
 
 ## Project Scope
 
