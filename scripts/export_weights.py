@@ -42,10 +42,13 @@ class MNIST_MLP(nn.Module):
                 #Reset to clean state
                 optimizer.zero_grad()
                 # push data into model and save to output
-                #attained data after passing images through layers
+                #attained data after passing images through layers 
                 attain_data = model(data)
-                loss = criterion(attain_data, target)
-                print(loss)
+                loss_score = criterion(attain_data, target)
+                #Get Gradient 
+                loss_score.backwards()
+                
+
     
     def forward(self, x):
         
