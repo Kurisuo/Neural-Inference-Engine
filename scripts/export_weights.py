@@ -5,6 +5,7 @@ from torchvision import datasets, transforms
 import struct
 
 
+
 # PyTorch Transposes the Matrix -- will have to Transpose back in C++
 
 class MNIST_MLP(nn.Module):
@@ -25,6 +26,7 @@ class MNIST_MLP(nn.Module):
         train_loader = torch.utils.data.DataLoader(train_dataset, batch_size = 64, shuffle = True)
     
         model = MNIST_MLP()
+        #Using CEL 0 - 1 to grade guesses from program
         criterion = nn.CrossEntropyLoss()
         #Set learning rate to 0.001 & allow optimizer to access layers for configuration
         optimizer = optim.Adam(model.parameters(), lr = 0.001)
@@ -33,13 +35,17 @@ class MNIST_MLP(nn.Module):
         #Re-iterate through the dataset 3 times
         epochs = 3
         for epochs in range(epochs):
-            #data is a 4-dimensional tensor sotring batch_size, color_channels, pixel grid scale
+            #data is a 4-dimensional tensor storing batch_size, color_channels, pixel grid scale of the 64 images
             #target is the MNIST answer key for the correct prediction
             for batch_index, (data, target) in enumerate(train_loader):
                 print("Generating Batch: %d\n", batch_index)
                 #Reset to clean state
                 optimizer.zero_grad()
-
+                # push data into model and save to output
+                #attained data after passing images through layers
+                attain_data = model(data)
+                loss = criterion(attain_data, target)
+                print(loss)
     
     def forward(self, x):
         
@@ -56,3 +62,7 @@ class MNIST_MLP(nn.Module):
        x = self.layer3(x)
         
        return x
+   
+   
+    if __name__ == "__train__":
+        train()
