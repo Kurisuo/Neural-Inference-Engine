@@ -16,6 +16,31 @@ class MNIST_MLP(nn.Module):
         self.layer3 = nn.Linear(in_features = 64,  out_features = 10)
         self.relu = nn.ReLU()
     
+    
+    def train():
+        #Applying industry standard deviations, will apply transformations to MNIST Images
+        transform = transforms.Compose([transforms.ToTensor(), transforms.Normalize((0.1307), (0.3081))])
+        train_dataset = datasets.MNIST(root='./data', train = True, download = True, transform = transform)
+        # Loads images into training, Shuffle = True to prevent memorizing of order, feeds 64 images at a time from MNIST set
+        train_loader = torch.utils.data.DataLoader(train_dataset, batch_size = 64, shuffle = True)
+    
+        model = MNIST_MLP()
+        criterion = nn.CrossEntropyLoss()
+        #Set learning rate to 0.001 & allow optimizer to access layers for configuration
+        optimizer = optim.Adam(model.parameters(), lr = 0.001)
+       
+        print("Training started...")
+        #Re-iterate through the dataset 3 times
+        epochs = 3
+        for epochs in range(epochs):
+            #data is a 4-dimensional tensor sotring batch_size, color_channels, pixel grid scale
+            #target is the MNIST answer key for the correct prediction
+            for batch_index, (data, target) in enumerate(train_loader):
+                print("Generating Batch: %d\n", batch_index)
+                #Reset to clean state
+                optimizer.zero_grad()
+
+    
     def forward(self, x):
         
        #layer 1 flatten & pass input
