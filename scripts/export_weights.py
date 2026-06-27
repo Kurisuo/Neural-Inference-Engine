@@ -10,9 +10,24 @@ import struct
 class MNIST_MLP(nn.Module):
     def __init__(self):
         super(MNIST_MLP, self).__init__()
-    
+       
+        self.layer1 = nn.Linear(in_features = 784, out_features = 128)
+        self.layer2 = nn.Linear(in_features = 128, out_features = 64)
+        self.layer3 = nn.Linear(in_features = 64,  out_features = 10)
+        self.relu = nn.ReLU()
     
     def forward(self, x):
         
+       #layer 1 flatten & pass input
+       x = torch.flatten(x, start_dim = 1)        
+       x = self.layer1(x)
+       x = self.relu(x)
+
+       #layer 2 pass
+       x = self.layer2(x)
+       x = self.relu(x)       
+       
+       #layer 3 pass
+       x = self.layer3(x)
         
-        return x
+       return x

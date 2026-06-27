@@ -6,9 +6,10 @@ import numpy as np
 # does not implement hidden layers
     
 #define first Linear Layer with 3 in features and 2 out features
+
 layer = nn.Linear(in_features = 3, out_features = 2) 
 
-#override with my numbers
+#override with my numberstor
 layer.weight.data = torch.tensor([[1.0, -1.0, 2.0], [0.0, 3.0, -1.0]]) #Override auto-tensor
 layer.bias.data = torch.tensor([0.0, 1.0])
 
