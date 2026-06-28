@@ -47,9 +47,7 @@ class MNIST_MLP(nn.Module):
                 loss_score = criterion(attain_data, target)
                 #Get Gradient 
                 loss_score.backwards()
-                
 
-    
     def forward(self, x):
         
        #layer 1 flatten & pass input
@@ -65,6 +63,28 @@ class MNIST_MLP(nn.Module):
        x = self.layer3(x)
         
        return x
+   
+   
+    def export_weights(model, filename="./data/weights.bin"):
+        layers = [model.layer1, model.layer2, model.layer3]
+
+        with open(filename, "wb") as file:
+            for idx, layer in enumerate(layers):
+                transpose_weight = layer.weight.T.contiguous()
+       
+                rows = transpose_weight.shape[0]
+                cols = transpose_weight.shape[1]
+       
+                raw_bytes = struct.pack('<II', rows, cols)
+                file.write(raw_bytes)
+                
+                transpose_weight.data.numpy().tofile(file)
+                layer.bias.data.numpy().tofile(file)
+                
+                print(f"Exported layer {idx + 1}")
+    
+    print("Export complete!")
+   
    
    
     if __name__ == "__train__":
