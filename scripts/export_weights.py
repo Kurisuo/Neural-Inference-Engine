@@ -67,7 +67,7 @@ def train():
             attain_data = model(data)
             loss_score = criterion(attain_data, target)
             # Get Gradient
-            loss_score.backwards()
+            loss_score.backward()
             optimizer.step()
     return model
 
