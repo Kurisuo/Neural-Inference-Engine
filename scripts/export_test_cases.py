@@ -10,3 +10,6 @@ def test_something():
 def test_forward_output_shape():
     model = MNIST_MLP()
     fake_batch = torch.randn(8, 1, 28, 28)
+    
+    
+    
