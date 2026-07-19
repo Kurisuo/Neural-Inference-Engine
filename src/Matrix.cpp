@@ -1,70 +1,63 @@
-#include "matrix.h"
-
+#include "Matrix.h"
 #include <cassert>
 
-/* Placeholder bodies below exist ONLY so the skeleton compiles on day one.
- * Every `return Matrix(0, 0);` and `(void)x;` is yours to delete. */
+/* ==================== REQUIREMENTS — matrix.cpp (Phase 1) ====================
+ * Behavioral requirements per operation. Implement in this order; re-run
+ * tests/test_matrix after each.
+ *
+ * CONSTRUCTION
+ *   - We require a rows x cols buffer of zeros to exist the instant the object
+ *     does. (Look up: std::vector's fill constructor; member initializer list —
+ *     use the list, not assignments in the body.)
+ *
 
-/* THINK (constructor):
- * - Member initializer list, not assignments in the body.
- * - data_ must end up with rows*cols zeros. One vector constructor does it. */
-Matrix::Matrix(std::size_t rows, std::size_t cols)
-    : rows_(rows), cols_(cols) /* TODO(you): initialize data_ here too */ {
-}
+ *
+ * MULTIPLY (the inner loop of the whole engine)
+ *   - We require the inner-dimension rule enforced loudly: left cols == right rows.
+ *   - We require the result shaped (left rows x right cols).
+ *   - PAPER FIRST: compute [[1,2,3],[4,5,6]] · [[1],[0],[2]] by hand. That
+ *     worked example becomes your first multiply unit test.
+ *   - Three nested loops. Decide what i, j, k each iterate over BEFORE typing —
+ *     which one is the "sum over" index?
+ *   - Accumulate each output element in a local float; store it once.
+ *     (Why might that matter? Phase 4 measures exactly this.)
+ *
+ * ADD
+ *   - We require both dimensions to match exactly, enforced loudly.
+ *   - THINK: loop 2-D through your accessor, or 1-D straight over the flat
+ *     storage — one of the two is both simpler AND faster. Which, and why?
+ *
+ * TRANSPOSE
+ *   - We require element (i, j) of the source to land at... draw a 2x3 on
+ *     paper and move ONE element to convince yourself which way it goes.
+ * ============================================================================= */
 
-std::size_t Matrix::rows() const {
-    return rows_;
-}
 
-std::size_t Matrix::cols() const {
-    return cols_;
-}
+Matrix::Matrix(std::size_t rows, std::size_t cols) : rows_(rows), cols_(cols), data_(rows * cols, 0.0f) {}
+std::vector<float> buff(rows_ * cols_, 0);
 
-/* THINK (at, both overloads):
- * - assert(i < rows_ && j < cols_) — catch bad indices NOW, not as a
- *   silent wrong answer three layers deep.
- * - Both overloads use the exact same flat-index formula.               */
+//Read & Write
 float& Matrix::at(std::size_t i, std::size_t j) {
-    // TODO(you)
-    (void)i; (void)j;
-    return data_[0]; // placeholder — WRONG, replace
+    assert(i < rows_ && j < cols_);
+    return data_[i * cols_ + j];
 }
 
+//Read-Only
 const float& Matrix::at(std::size_t i, std::size_t j) const {
-    // TODO(you)
-    (void)i; (void)j;
-    return data_[0]; // placeholder — WRONG, replace
+    assert(i < rows_ && j < cols_);
+    return data_[i * cols_ + j];
 }
 
-/* THINK (multiply) — the inner loop of the whole engine:
- * - Dimension rule: this->cols_ must equal other.rows_. assert it.
- * - Result shape: rows_ x other.cols_.
- * - PAPER FIRST: compute [[1,2,3],[4,5,6]] * [[1],[0],[2]] by hand.
- *   That worked example becomes your first unit test.
- * - Three nested loops. Decide what i, j, k each iterate over BEFORE
- *   typing. Which one is the "sum over" index?
- * - Accumulate into a local float; write to the result once per element.
- *   (Why might that matter? You'll measure exactly this in Phase 4.)    */
-Matrix Matrix::multiply(const Matrix& other) const {
-    // TODO(you): implement from memory, then check against the paper calc.
-    (void)other;
-    return Matrix(0, 0); // placeholder
-}
-
-/* THINK (add):
- * - assert both dimensions match.
- * - You can loop 2-D with at(), or 1-D straight over data_ — one of the
- *   two is simpler AND faster. Which, and why?                          */
 Matrix Matrix::add(const Matrix& other) const {
-    // TODO(you)
-    (void)other;
-    return Matrix(0, 0); // placeholder
+    //Of equal dimension
+    assert(rows_ == other.rows_ && cols_ == other.cols_);
+    Matrix result(rows_, cols_);
+
+    for(std::size_t iter = 0; iter < rows_; iter++){
+        result.data_[iter] = this->data_[iter] + other.data_[iter]; 
+    }
+
+    return result;
 }
 
-/* THINK (transpose):
- * - result.at(j, i) = this->at(i, j) ... or is it the other way? Draw a
- *   2x3 on paper and move one element to convince yourself.             */
-Matrix Matrix::transpose() const {
-    // TODO(you)
-    return Matrix(0, 0); // placeholder
-}
+
