@@ -3,27 +3,18 @@
 #include "activations.h"
 #include <cassert>
 
-/* THINK (add_layer):
- * - push_back vs emplace_back — look up the difference; either works.   */
-void Network::add_layer(Layer layer) {
-    // TODO(you)
-    (void)layer;
-}
-
-/* THINK (forward):
- * - assert the network isn't empty.
- * - Start with the input; run it through each layer in order; return
- *   whatever falls out of the last one. That's the entire function.     */
-Matrix Network::forward(const Matrix& input) const {
-    // TODO(you)
-    (void)input;
-    return Matrix(0, 0); // placeholder
-}
-
-/* THINK (predict):
- * - One call to forward(), one call to argmax(). Resist doing more.     */
-int Network::predict(const Matrix& input) const {
-    // TODO(you)
-    (void)input;
-    return -1; // placeholder
-}
+/* ==================== REQUIREMENTS — network.cpp (Phase 2) ====================
+ * APPEND
+ *   - We require appended layers to preserve insertion order — order IS the
+ *     architecture.
+ *
+ * FORWARD
+ *   - We require an empty network to fail loudly rather than "return" something.
+ *   - We require one loop and one Matrix variable that starts as the input and
+ *     is replaced by each layer's output in turn. That's the entire function —
+ *     the output of layer k is the input of layer k+1.
+ *
+ * PREDICT
+ *   - We require exactly: one forward, one argmax, return the index.
+ *     Resist doing anything more here.
+ * ============================================================================== */

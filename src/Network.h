@@ -5,32 +5,27 @@
 
 #include "layer.h"
 #include "matrix.h"
-
-/* ============================== STUDY BANK ==============================
- * PHASE 2 (easiest class — the network is literally a list of layers).
+/* ===================== REQUIREMENTS — network.h (Phase 2) =====================
+ * Easiest unit — a network is literally an ordered list of layers.
  *
- * Concepts:
- *   - std::vector<Layer> and range-based for loops.
- *   - Chaining: output of layer k is the input of layer k+1. THINK: one
- *     loop, one Matrix variable that keeps getting replaced.
- *   - forward() returns the LOGITS (10x1 Matrix); predict() returns the
- *     digit (int) via argmax. Keep BOTH public:
- *       * test_validation.cpp compares logits against PyTorch's,
- *       * main.cpp / the demo wants the digit.
+ * WHAT A NETWORK IS
+ *   - We require an ordered collection of Layers and a way to append one.
  *
- * Who decides apply_relu? Not this class. Layers 1 and 2: true.
- * Layer 3: FALSE (raw logits). That knowledge belongs to whoever
- * assembles the Network — i.e., the weight loader.
- * ======================================================================= */
-class Network {
-public:
-    void add_layer(Layer layer);
-
-    Matrix forward(const Matrix& input) const;
-    int    predict(const Matrix& input) const;
-
-private:
-    std::vector<Layer> layers_;
-};
+ * WHAT A NETWORK DOES — two public operations, and BOTH must stay public:
+ *   - Forward: run the input through every layer in order and return the
+ *     final LOGITS (a 10x1 Matrix for this project).
+ *     (tests/test_validation.cpp compares these against PyTorch's.)
+ *   - Predict: the winning digit (an int), i.e. argmax of forward's output.
+ *     (main.cpp and the demo want this.)
+ *
+ * WHO DECIDES THE RELU FLAGS
+ *   - Not this class. Layers 1 and 2: on. Layer 3: OFF (raw logits out).
+ *     That knowledge belongs to whoever assembles the network — the weight
+ *     loader. This class just runs whatever it was given.
+ *
+ * STUDY
+ *   - std::vector of your Layer type; range-based for loops;
+ *     push_back vs emplace_back (look up the difference — either works).
+ * ============================================================================== */
 
 #endif // NETWORK_H

@@ -3,22 +3,34 @@
 #include "activations.h"
 #include <cassert>
 
-/* THINK (constructor):
- * - Member init list. If you studied std::move, this is where it earns
- *   its keep.                                                           */
-Layer::Layer(Matrix W, Matrix b, bool apply_relu)
-    : W_(W), b_(b), apply_relu_(apply_relu) {
-    // TODO(you): (optional) upgrade the two copies above to moves.
-    // TODO(you): assert b_ is (W_.rows() x 1) — catch bad construction here.
-}
+/* ===================== REQUIREMENTS — layer.cpp (Phase 2) =====================
+ * CONSTRUCTION
+ *   - We require members initialized via the initializer list. (If you studied
+ *     std::move, this is where it earns its keep.)
+ *   - We require the bias-shape check (output-dim x 1) to live here.
+ *
+ * FORWARD
+ *   - We require the input shape validated first, loudly.
+ *   - We require the order: multiply, then add, then (maybe) activate.
+ *   - We require this to be roughly three calls into code you already built
+ *     (Matrix + activations). If it's longer than that, something leaked in
+ *     that belongs elsewhere.
+ *   - Whether ReLU mutates or copies depends on the API you chose in
+ *     activations.h — this is where that decision bites. Be consistent with it.
 
-/* THINK (forward):
- * - Order of operations: multiply, then add, then (maybe) activate.
- * - assert input shape (W_.cols() x 1) BEFORE computing.
- * - Whether ReLU mutates or copies depends on the API you chose in
- *   activations.h — this is where that decision bites.                  */
-Matrix Layer::forward(const Matrix& input) const {
-    // TODO(you)
-    (void)input;
-    return Matrix(0, 0); // placeholder
-}
+  * WHAT A LAYER DOES
+ *   - We require a forward operation: given an input column vector, produce
+ *     W·x + b, then apply ReLU only if this layer's flag says so.
+ *   - We require the input's shape to be validated loudly BEFORE computing —
+ *     a mismatch here is the transpose-convention bug announcing itself.
+ *     Fail loud, fail early.
+ * ============================================================================== */
+
+
+layer::layer(Matrix weightMatrix, Matrix biasVector, bool activateRELU) : weights_(weightMatrix), bias_(biasVector), use_relu_(activateRELU) {}
+
+
+
+
+
+
