@@ -1,5 +1,7 @@
 # Prerequisites
 *.d
+*.md
+docs
 venv
 
 # Compiled Object files

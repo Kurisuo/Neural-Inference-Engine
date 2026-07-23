@@ -2,35 +2,29 @@
 #define ACTIVATIONS_H
 
 #include "matrix.h"
+#include <cassert>
+#include <algorithm>
 
-/* ============================== STUDY BANK ==============================
- * PHASE 2 (small file, two functions, two classic bugs waiting).
- *
- * ReLU(v) = max(0, v), element-wise. The math is trivial; the choices are
- * API design:
- *   - In-place (mutate the Matrix you're given) or return a modified copy?
- *     Pick ONE and stay consistent — Layer::forward depends on your choice.
- *   - std::max(0.0f, v): why does std::max(0, v) fail to compile when v is
- *     float? Look up: std::max template argument deduction.
- *
- * argmax(v): index of the largest element of a column vector (n x 1).
- *   - CLASSIC BUG: initialize best_value from the FIRST ELEMENT, not from
- *     0.0f. Ask: what does the 0.0f version return when every logit is
- *     negative? (test_activations.cpp sets this exact trap.)
- *   - Ties: first occurrence wins (matches PyTorch's argmax).
- *   - assert the input really is n x 1.
- *
- * Header-only note: if you define functions in this header, look up the
- * One Definition Rule (ODR) and the `inline` keyword — or add an
- * activations.cpp instead. Your call; know why you chose it.
- *
- * Architecture reminder: the LAST layer gets NO ReLU. argmax runs on raw
- * logits (softmax is monotonic — skipping it can't change the winner).
- * ======================================================================= */
+    //Mutating in-place
+    inline void ReLU(Matrix& matrix) { 
+        for(std::size_t iter = 0; iter < matrix.getCols() * matrix.getRows(); iter++){
+            matrix.getData()[iter] = std::max(0.0f, matrix.getData()[iter]);
+        }
+    }
 
-// TODO(you): declare (and maybe define) relu — you pick the exact signature
-//            per your in-place-vs-copy decision above.
+    inline std::size_t ARGMAX(const Matrix& columnVector){
+        assert(columnVector.getCols() == 1 && columnVector.getRows() > 0);
 
-// TODO(you): int argmax(const Matrix& v);
+        float bestValue = columnVector.getData()[0]; 
+        std::size_t bestIndex = 0;
+        
+        for(std::size_t locate = 1; locate < columnVector.getRows(); locate++){
+            if(columnVector.getData()[locate] > bestValue){
+                bestIndex = locate;
+                bestValue = columnVector.getData()[locate];
+           }
+        }
+        return bestIndex; 
+    }
 
 #endif // ACTIVATIONS_H
