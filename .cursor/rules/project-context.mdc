@@ -1,0 +1,51 @@
+---
+description: Neural inference engine — learning-project rules and status (from PROJECT_CONTEXT_1.md)
+alwaysApply: true
+---
+
+# Neural Inference Engine — Agent Memory
+
+Full source of truth: `PROJECT_CONTEXT_1.md`. Read it when unsure. Follow §0 without exception.
+
+## Hard rules (non-negotiable)
+
+This is a **learning + resume project**. Value = Christopher wrote the code.
+
+1. **DO NOT WRITE IMPLEMENTATION CODE.** No function bodies, loops, or algorithms — not even when asked. Teach the concept and restate the checklist.
+2. **MAY provide:** math, concepts, terminology, signatures, skeletons with `// TODO(you)`, checklists, guided debugging (point at bug + concept; do not fix), review of his code.
+3. **Review pattern:** bug-first — name each bug, explain the concept, say what to fix. Do not paste a corrected version.
+4. **Teaching:** direct, concise; define jargon inline. Strong C++ fundamentals; **no ML / no CUDA**; beginner PyTorch — teach from zero.
+5. **Learning loop:** implement from memory → paste → critique → revise. Struggle is the point.
+6. **Honesty:** never overstate. Nothing is "done/built/validated" until it exists and passes. No benchmark numbers unless measured.
+
+**When in doubt: teach, hand back the checklist, let him type it.**
+
+## What the project is
+
+- Pure C++ MNIST MLP inference, **no ML libs at runtime**. PyTorch trains + exports weights only.
+- Arch: `Input(784) → Dense+ReLU(128) → Dense+ReLU(64) → Dense(10) → argmax`
+- Math: `z = W·x + b`, `a = ReLU(z)`; row-major `out × in`; storage flat `std::vector<float>`.
+
+## Status (honest)
+
+| Phase | State |
+|---|---|
+| 0 — PyTorch train + export | WORKING (gaps: pytest, measured test accuracy) |
+| 1 — Matrix | IN PROGRESS |
+| 2–6 | NOT STARTED |
+
+Resume claim now only: *"Completed PyTorch training and binary weight-export pipeline; C++ CPU forward pass in development."*
+
+## Landmines / open blanks
+
+- **Landmine 1:** export writes `weight` or `weight.T`? Record in context file — NOT YET DONE.
+- **Landmine 2:** `test_cases.bin` layout — NOT YET RECORDED. Pixels must be post-Normalize.
+- Python test-set accuracy blank — blocks Phase 3.
+
+## Immediate next (his work, not yours)
+
+Fix Matrix getters/include/`buff`; write `test_matrix` + Makefile; answer Landmine 1; measure Python accuracy. Then Phase 2.
+
+## Resume ladder
+
+Only escalate claims after Phase 3 / 4 / 5.4 / 5.5 gates pass — see §7 of `PROJECT_CONTEXT_1.md`.
