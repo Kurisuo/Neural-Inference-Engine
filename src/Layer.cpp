@@ -1,7 +1,7 @@
 #include "layer.h"
-
 #include "activations.h"
 #include <cassert>
+#include <utility>
 
 /* ===================== REQUIREMENTS — layer.cpp (Phase 2) =====================
  * CONSTRUCTION
@@ -17,19 +17,35 @@
  *     that belongs elsewhere.
  *   - Whether ReLU mutates or copies depends on the API you chose in
  *     activations.h — this is where that decision bites. Be consistent with it.
-
-  * WHAT A LAYER DOES
- *   - We require a forward operation: given an input column vector, produce
- *     W·x + b, then apply ReLU only if this layer's flag says so.
- *   - We require the input's shape to be validated loudly BEFORE computing —
- *     a mismatch here is the transpose-convention bug announcing itself.
- *     Fail loud, fail early.
  * ============================================================================== */
 
+//std::move to prevent copying massive information
+layer::layer(Matrix weightMatrix, Matrix biasVector, bool activateRELU) :
+ 
+ weights_(std::move(weightMatrix)), 
+ bias_(std::move(biasVector)), 
+ use_relu_(activateRELU) 
 
-layer::layer(Matrix weightMatrix, Matrix biasVector, bool activateRELU) : weights_(weightMatrix), bias_(biasVector), use_relu_(activateRELU) {}
+{
+    assert(bias_.getRows() == weights_.getRows() && bias_.getCols() == 1);
+}
 
 
+Matrix layer::forward(const Matrix& input) {
+    // z = W * x + b
+    //Check Column Vector, Check existing rows, Check height of matrixes
+    assert(input.getCols() == 1 && input.getRows() > 0 && input.getRows() == weights_.getRows());
+
+    Matrix nonBiasMatrix = weights_.multiply(input);
+    Matrix addedBiasMatrix = nonBiasMatrix.add(bias_);
+   
+    if(use_relu_){
+        ReLU(addedBiasMatrix);
+    }
+
+
+ return addedBiasMatrix;
+}
 
 
 
