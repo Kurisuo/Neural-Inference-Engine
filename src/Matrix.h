@@ -28,10 +28,11 @@ class Matrix {
 
 
     private:
-        std::vector<float> data_;
-        std::size_t cols_;
         std::size_t rows_;
-};
+        std::size_t cols_;
+        std::vector<float> data_;
+
+    };
 
 
 
