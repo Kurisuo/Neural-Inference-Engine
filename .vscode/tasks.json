@@ -1,0 +1,55 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "type": "shell",
+            "label": "make: test_matrix",
+            "command": "mingw32-make",
+            "args": ["test_matrix"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": ["$gcc"],
+            "group": { "kind": "test", "isDefault": true }
+        },
+        {
+            "type": "shell",
+            "label": "make: test_activations",
+            "command": "mingw32-make",
+            "args": ["test_activations"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            "type": "shell",
+            "label": "make: test_network",
+            "command": "mingw32-make",
+            "args": ["test_network"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            "type": "shell",
+            "label": "make: test (all Phase 1-2)",
+            "command": "mingw32-make",
+            "args": ["test"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            "type": "shell",
+            "label": "make: demo",
+            "command": "mingw32-make",
+            "args": ["demo"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": ["$gcc"],
+            "group": { "kind": "build", "isDefault": true }
+        },
+        {
+            "type": "shell",
+            "label": "make: clean",
+            "command": "mingw32-make",
+            "args": ["clean"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": []
+        }
+    ]
+}
