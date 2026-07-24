@@ -28,4 +28,20 @@
  *     push_back vs emplace_back (look up the difference — either works).
  * ============================================================================== */
 
+    class network {
+
+        public: 
+
+            //output matrix attained after running forward pass x amount of times
+            int predictDigit(const Matrix& columnVector);
+            void addLayer(const layer& newLayer);
+            Matrix forward(const Matrix& columnVector);
+
+        private: 
+
+            std::vector<layer> layerList_;
+
+
+    };
+
 #endif // NETWORK_H
