@@ -121,17 +121,14 @@ static void test_predict_end_to_end() {
     bias.at(1, 0) = -4;
 
     input.at(0, 0) = -2;
-    input.at(1, 0) = -3;
-  
+    input.at(1, 0) = -3;  
 
     layer layer_(weight, bias, false);
     network network_;
     network_.addLayer(layer_);
-    
-    ARGMAX(network_.forward(input));
 
-
-    assert(!"TODO: write test_predict_end_to_end");
+    std::size_t output_digit = network_.predictDigit(input);
+    assert(output_digit == 1);
 }
 
 int main() {
