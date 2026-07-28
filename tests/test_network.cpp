@@ -1,5 +1,6 @@
 #include <cassert>
 #include <cstdio>
+#include <cmath>
 
 #include "activations.h"
 #include "layer.h"
@@ -7,9 +8,7 @@
 #include "network.h"
 
 /* ============================== STUDY BANK ==============================
- * PHASE 2 integration test. Same framework-free pattern as test_matrix.cpp
- * (write and green that one FIRST — this file assumes Matrix works).
- *
+
  * The idea: real weights are 100k+ inscrutable floats. So you prove the
  * MACHINERY on a network small enough to run entirely on paper. If a
  * 2-neuron network does exactly what your pencil says, the only thing the
@@ -51,14 +50,32 @@
 // "shared test utils header" as a cleanup for later. Copying twice is
 // fine; three times means extract.
 static bool approx(float a, float b, float eps = 1e-6f) {
-    (void)a; (void)b; (void)eps;
-    return false; // placeholder — replace
+    return std::fabs(a - b) < eps;
 }
 
 static void test_layer_forward_relu_on() {
     // Arrange: W, b, x from the study bank. Your paper answer in hand.
     // Act: Layer(...).forward(x)
     // Assert: shape is 2x1, both elements match the paper via approx().
+
+    Matrix weight(2, 2);
+    weight.at(0, 0) = 1;
+    weight.at(0, 1) = 0;
+    weight.at(1, 0) = 0;
+    weight.at(1, 1) = -1;
+
+    Matrix bias(2, 1);
+    bias.at(0, 0) = 0;
+    bias.at(1, 0) = 1;
+    
+    Matrix input_(2, 1);
+    input_.at(0, 0) = 2;
+    input_.at(1, 0) = 3;
+
+    layer layer_(weight, bias, true);
+    Matrix output = layer_.forward(input_);
+
+
     assert(!"TODO: write test_layer_forward_relu_on");
 }
 
