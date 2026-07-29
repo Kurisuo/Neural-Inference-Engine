@@ -39,8 +39,6 @@ def test_export_format_roundtrip(tmp_path):
 def test_model_accuracy():
     #write the measured number into PROJECT_CONTEXT / validation
     # 97.33% Accuracy achieved
-
-
     model = train()
     
     transform = transforms.Compose(

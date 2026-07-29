@@ -33,29 +33,30 @@ keep the focus on the dense-layer math.
 
 | Phase | State |
 |---|---|
-| 0 — PyTorch training + weight export | Pipeline works end to end. Outstanding: pytest suite, measured test-set accuracy |
+| 0 — PyTorch training + weight export | **Complete** — train/export pipeline, pytest suite green; measured test-set accuracy **97.33%** (`0.9733`); export layout pinned as native `out × in` (layer-1 header `128 × 784`) |
 | 1 — `Matrix` | **Complete** — `test_matrix` green (construction, access, multiply, identity, add, transpose) |
-| 2 — Activations / Layer / Network | Code written and compiling. **Tests not yet written** — `test_activations` and `test_network` are still placeholders |
-| 3 — `WeightLoader` + validation | Not started — this is the correctness gate |
+| 2 — Activations / Layer / Network | **Complete** — `test_activations` and `test_network` green (ReLU, argmax traps, layer forward, chained network, predict) |
+| 3 — `WeightLoader` + validation | **Next** — load `weights.bin`, run C++ on exported test cases, match PyTorch predictions |
 | 4 — CPU optimization | Not started |
 | 5 — CUDA port | Not started |
 
-Nothing here is described as validated yet. Phase 3 is the gate: it loads the
-real exported weights, runs the full MNIST test set through the C++ engine, and
-compares predictions against PyTorch's. Until that passes, the engine is
-unproven on real data.
+The C++ forward path is unit-tested on paper-sized networks. It is **not** yet
+validated on real MNIST weights against PyTorch — that is Phase 3, the
+correctness gate. Until `test_validation` passes, do not claim “validated
+against a PyTorch baseline.”
 
-**Next up:** write the Phase 2 tests. Both files prove the machinery on networks
-small enough to compute on paper — a single layer with ReLU on, the same layer
-with ReLU off (the negative value must survive, since the output layer has no
-activation), two layers chained, and `predict` end to end.
+**Python baseline for Phase 3:** `0.9733` (measured on the MNIST test set).
+
+**Next up:** implement `WeightLoader`, finish `scripts/export_test_cases.py`, and
+green `tests/test_validation.cpp` (agreement with PyTorch ≥ 99.5%, C++ accuracy
+within ~0.005 of the Python baseline).
 
 ## Build
 
 Requires a C++17 compiler and `make`. From the repo root:
 
 ```
-make test_matrix        # Phase 1 unit tests
+make test_matrix        # Phase 1
 make test_activations   # Phase 2
 make test_network       # Phase 2
 make test               # all of the above
@@ -65,14 +66,21 @@ make format-check       # report formatting violations, change nothing
 make clean
 ```
 
-Tests are framework-free: `assert()` plus a `main()` that prints one line per
-test. Every expected value is computed by hand before the assertion is written.
+C++ tests are framework-free: `assert()` plus a `main()` that prints one line
+per test. Expected values for Phase 1–2 are computed by hand before asserts.
+
+Python (Phase 0), from the repo root:
+
+```
+python -m pytest tests/test_export_weights.py -v
+python scripts/export_weights.py          # train + write data/weights.bin
+```
 
 ## Layout
 
 ```
 src/        matrix, activations, layer, network, weightloader, main
-tests/      one test file per unit, plus the Phase 3 validation gate
+tests/      unit tests per phase, plus the Phase 3 validation gate
 scripts/    export_weights.py (training + export), export_test_cases.py
 data/       weights.bin (committed); MNIST raw + test_cases.bin (generated)
 ```
