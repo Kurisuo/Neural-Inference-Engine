@@ -2,6 +2,9 @@
 #define WEIGHTLOADER_H
 
 #include <string>
+#include <iostream>
+#include <fstream>
+#include <cstdint>
 
 #include "network.h"
 
@@ -72,5 +75,10 @@
 // THINK: a sanity check worth its weight in gold — after all reads,
 // is the file fully consumed? Leftover bytes mean your layout
 // understanding is wrong.
+
+
+
+
+
 
 #endif // WEIGHTLOADER_H
