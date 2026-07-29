@@ -55,7 +55,7 @@ def train():
     print("Training started...")
     # Re-iterate through the dataset 3 times
     epochs = 3
-    for epoch in range(epochs):
+    for _ in range(epochs):
         # data is a 4-dimensional tensor storing batch_size, color_channels, pixel grid scale of the 64 images
         # target is the MNIST answer key for the correct prediction
         for batch_index, (data, target) in enumerate(train_loader):

@@ -14,7 +14,7 @@
  *      (PyTorch native, out x in) or `weight.T` (in x out)?
  *   3. Write the answer here and never touch it again:
  *
- *          MY EXPORT WRITES: ______________________
+ *          MY EXPORT WRITES: _128 x 784_
  *
  * Everything in this file must match that answer:
  *   - native (out x in): layer-1 header reads (128, 784); the matrix is

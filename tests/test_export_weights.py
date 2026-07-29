@@ -1,6 +1,7 @@
 import struct 
 import sys
-from pathlib import path 
+from pathlib import Path 
+from torchvision import datasets, transforms
 
 import pytest
 import torch 
@@ -11,27 +12,56 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from export_weights import MNIST_MLP, export_weights, train
 
 def test_forward_output_shape():
-    # Arrange: MNIST_MLP(), input torch.randn — check forward() first:
-    #          does it expect (N, 1, 28, 28) or already-flat (N, 784)?
-    # Act: model(x)
-    # Assert: output.shape == (batch, 10)
 
-    
+    model = MNIST_MLP()
 
+    #create tensor of random values
+    tensor_ = torch.randn(8, 1, 28, 28)
+    #pass forward and flatten tensor
+    result = model.forward(tensor_)
+    #assert shape - 8 batch images & 10 logits
+    assert(result.shape == (8, 10))
 
-    raise NotImplementedError("TODO: write test_forward_output_shape")
 
 def test_export_format_roundtrip(tmp_path):
-    # Arrange: small/untrained model; export to tmp_path / "weights.bin"
-    # Act: open binary, read 8 bytes, struct.unpack('<II', header)
-    # Assert: (rows, cols) match layer-1 under Landmine 1
-    #         (native out×in => 128, 784) OR (transposed => 784, 128)
-    # Pin the answer in WeightLoader.h's blank once you know it.
-    raise NotImplementedError("TODO: write test_export_format_roundtrip")
+
+    model = MNIST_MLP()
+    path = tmp_path / "weights.bin"
+    export_weights(model, path)
+    #reading binary
+    with open(path, "rb") as file_:
+        #read the 8 bytes
+        bytesRead = file_.read(8)
+    rows, cols = struct.unpack("<II", bytesRead)
+    assert (rows, cols) == tuple(model.layer1.weight.shape)
+
 
 def test_model_accuracy():
-    # Arrange/Act: train(), evaluate on MNIST test set
-    # Assert: accuracy > 0.95
-    # ALSO: write the measured number into PROJECT_CONTEXT / validation
-    #       baseline — Phase 3 needs it. Slow test; that's expected.
-    raise NotImplementedError("TODO: write test_model_accuracy")
+    #write the measured number into PROJECT_CONTEXT / validation
+    # 97.33% Accuracy achieved
+
+
+    model = train()
+    
+    transform = transforms.Compose(
+        [transforms.ToTensor(), transforms.Normalize((0.1307,), (0.3081,))]
+    )
+
+    test_dataset = datasets.MNIST(root="./data", train = False, download=True, transform=transform)
+    test_loader = torch.utils.data.DataLoader(test_dataset, batch_size=64, shuffle=False)
+    model.eval()
+
+    correct = 0
+    total = 0
+    #no back propogation
+    with torch.no_grad():
+        for data, target in test_loader:
+            logits = model(data)
+            prediction = logits.argmax(dim=1)
+            correct += (prediction == target).sum().item()
+            total += target.size(0)
+
+    # accuracy = correct / total test images
+    accuracy = correct/total
+    print("test accuracy: ", accuracy)
+    assert(accuracy > 0.95)

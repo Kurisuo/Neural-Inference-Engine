@@ -4,5 +4,11 @@
         "vector": "cpp",
         "xstring": "cpp",
         "xutility": "cpp"
-    }
+    },
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}/scripts"
+    ],
+    "python.autoComplete.extraPaths": [
+        "${workspaceFolder}/scripts"
+    ]
 }
