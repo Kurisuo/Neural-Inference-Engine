@@ -36,9 +36,14 @@ CLANG_FORMAT  ?= $(firstword $(CF_CANDIDATES) clang-format)
 
 FORMAT_FILES := $(wildcard src/*.cpp) $(wildcard src/*.h) $(wildcard tests/*.cpp)
 
-.PHONY: all demo test test_matrix test_activations test_network test_validation clean format format-check
+.PHONY: all demo smoke test test_matrix test_activations test_network test_validation clean format format-check
 
 all: demo
+
+# Phase 3 smoke: load data/weights.bin, forward a zero 784x1, print digit.
+# Run from repo root so the default path resolves.
+smoke: demo
+	$(BUILD_DIR)/demo
 
 $(BUILD_DIR):
 	$(MKDIR_CMD)
@@ -52,7 +57,7 @@ $(LAYER_OBJ): src/Layer.cpp src/layer.h src/matrix.h src/activations.h | $(BUILD
 $(NETWORK_OBJ): src/Network.cpp src/network.h src/layer.h src/matrix.h src/activations.h | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) -c src/Network.cpp -o $@
 
-demo: $(ENGINE_OBJS) src/main.cpp | $(BUILD_DIR)
+demo: $(ENGINE_OBJS) src/main.cpp src/weightloader.h | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) src/main.cpp $(ENGINE_OBJS) -o $(BUILD_DIR)/demo $(LDFLAGS)
 
 test_matrix: $(MATRIX_OBJ) tests/test_matrix.cpp | $(BUILD_DIR)
