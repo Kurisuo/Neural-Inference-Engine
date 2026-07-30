@@ -5,7 +5,6 @@ from torchvision import datasets, transforms
 import struct
 from export_weights import train, export_weights
 
-
 def main():
     model = train()
     export_weights(model, "data/weights.bin")

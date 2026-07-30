@@ -92,6 +92,50 @@
 //   Fail loudly on any short read. Sanity check: after the loop, are
 //   you at EOF? Leftover bytes = your layout note above is wrong.
 
+typedef uint32_t u32;
+
+
+struct Sample {
+
+    std::vector<float> pixels(784);
+    u32 true_label;
+    u32 py_prediction;
+
+};
+
+
+static std::vector<Sample> read_into_test_cases(const std::string& path) { 
+
+
+    std::ifstream read_file(path, std::ios::binary);
+    if(!read_file) fail("failed on read_file: LINE x - x");
+
+    Sample sample_; 
+
+    //images count ~10000
+    u32 count = 0;
+    read_file.read(reinterpret_cast<char*>(std::move(count)), sizeof(count));
+
+    for(u32 i = 0; i < count; i++) {
+        //access pixel bytes
+        read_file.read(reinterpret_cast<char*>(sample_.pixels.data()), sizeof(float) * pixels.size());
+        if(!read_file) fail("failed to read pixels: LINE ");
+        //access true_label bytes
+        read_file.read(reinterpret_cast<char*>(&Sample.true_label), sizeof(Sample.true_label));
+        if(!read_file) fail("failed to read true_label: LINE ");
+        //access py_prediction bytes
+        read_file.read(reinterpret_cast<char*>(&Sample.py_prediction), sizeof(Sample.py_prediction));
+        if(!read_file) fail("failed to read py_prediction");
+    
+    }
+
+    assert_extra_byte(read_file);
+
+    return Sample;
+}
+
+
+
 static void test_agreement_with_pytorch() {
     // Arrange: load_network("data/weights.bin"); load data/test_cases.bin.
     // Act: predict every sample; count my_pred == py_pred.
