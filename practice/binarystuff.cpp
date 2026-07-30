@@ -29,17 +29,30 @@ int temp(){
 }
 
 void exercise_3(){
-
     std::vector<float> buff(6);
     for(float x = 0.0f; x < buff.size(); x++){
         buff[x] += x;
     }
 
+    std::ofstream output("othertemp.bin", std::ios::binary);
+    output.write(reinterpret_cast<char *>(buff.data()), buff.size() * sizeof(float));
+    output.close();
 
-    in.read(reinterpret_cast<char *>(buff.data()), buff.size() * sizeof(float));
-
+    std::ifstream readFile("othertemp.bin", std::ios::binary);
+    readFile.read(reinterpret_cast<char *>(buff.data()), buff.size() * sizeof(float));
+    
+    for(std::size_t i; i < buff.size(); ++i){
+        assert(buff[i] == static_cast<float>(i));
+    }
 
 }
+
+void exercise_4(){
+    Matrix W(2, 3);
+    in.read(reinterpret_cast<char *>(W.getData()), W.getRows() * W.getCols() * sizeof(float));
+}
+
+
 
 int main(){
 

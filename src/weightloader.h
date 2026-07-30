@@ -77,6 +77,29 @@
 // understanding is wrong.
 
 
+static void fail(const char* msg){
+    std::cerr << msg << "\n";
+    std::exit(1);
+}
+
+
+inline void assert_extra_byte(std::ifstream& in){
+    char extraByte = 0;
+    if(in.read(extraByte&, 1)){
+        fail("failed on assert extra byte");
+    }
+}
+
+
+inline network load_network(const std::string& path){
+
+    //Open file path to write binary
+    std::ofstream createFile(path, std::ios::binary);
+    if(!createFile) fail("failed on createFile: LINE 97 - 98");
+    
+
+
+}
 
 
 
