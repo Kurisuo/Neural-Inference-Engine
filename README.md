@@ -33,7 +33,7 @@ keep the focus on the dense-layer math.
 
 | Phase | State |
 |---|---|
-| 0 — PyTorch training + weight export | **Complete** — train/export pipeline, pytest suite green; measured test-set accuracy **97.33%** (`0.9733`); export layout pinned as native `out × in` (layer-1 header `128 × 784`) |
+| 0 — PyTorch training + weight export | **Complete** — train/export pipeline, pytest suite green; export layout pinned as native `out × in` (layer-1 header `128 × 784`). Note: `test_model_accuracy` trains a *fresh* model, so its number (`0.9733` on one run) describes that run only — never the exported `weights.bin` |
 | 1 — `Matrix` | **Complete** — `test_matrix` green (construction, access, multiply, identity, add, transpose) |
 | 2 — Activations / Layer / Network | **Complete** — `test_activations` and `test_network` green (ReLU, argmax traps, layer forward, chained network, predict) |
 | 3 — `WeightLoader` + validation | **Complete** — `load_network` + `test_validation` green on full MNIST test set (see measured results below) |
@@ -52,17 +52,26 @@ Host: Apple M5 (arm64), single-threaded. Same `data/weights.bin` +
 |---|---|
 | PyTorch agreement (`my_pred == py_pred`) | **100%** (10,000 / 10,000) |
 | C++ test accuracy (`my_pred == true_label`) | **96.94%** (9,694 / 10,000) |
-| Python baseline (measured earlier) | **97.33%** (`0.9733`) |
-| \|C++ − Python\| | **0.0039** (&lt; 0.005 gate) |
+| PyTorch accuracy, same model (`py_pred == true_label`) | **96.94%** (9,694 / 10,000) |
+| Difference | **exactly 0** — asserted as equality, not tolerance |
 | Throughput (`-O2`) | **~24k images/s** (~0.041 ms/image) |
 | Throughput (`-O0`) | **~1.2k images/s** (~0.83 ms/image) |
+
+The baseline is **derived at runtime** from `test_cases.bin` by counting
+`py_prediction == true_label`, so it always describes the exact model in
+`weights.bin`. An earlier version of the gate hardcoded `0.9733` from a
+*separate* training run — 39 images away from the model under test — and
+passed a 0.005 tolerance by only 0.0011. Perfect argmax agreement forces the
+two correct-counts to be identical, so the test now asserts exact equality and
+the tolerance is only a fallback for a future deliberate FP tradeoff.
 
 Naive triple-loop matmul — no SIMD, tiling, or multithreading yet (Phase 4).
 
 **Resume-ready claim (earned):** *Built a pure C++ MNIST MLP inference engine
 with no ML libraries at runtime; validated 100% argmax agreement with PyTorch on
-the 10k-image test set (C++ accuracy 96.94% vs Python 97.33%); ~24k images/s
-single-threaded at `-O2` on Apple M5 before CPU optimization.*
+the 10k-image test set, matching the reference model's accuracy exactly
+(9,694/10,000 for both); ~24k images/s single-threaded at `-O2` on Apple M5
+before CPU optimization.*
 
 **Next up:** Phase 4 — CPU optimization (cache-friendly matmul, SIMD / OpenMP as
 appropriate), with before/after numbers against the Phase 3 baseline above.
@@ -77,17 +86,28 @@ make test_matrix        # Phase 1
 make test_activations   # Phase 2
 make test_network       # Phase 2
 make test               # Phases 1–2
-make smoke              # load weights.bin, forward zeros (shape smoke)
 make test_validation    # Phase 3 gate (needs data/test_cases.bin)
-make demo               # builds src/main.cpp
+make bench              # Phase 4 throughput + agreement (src/main.cpp)
 make format             # clang-format, style from .clang-format
 make format-check       # report formatting violations, change nothing
 make clean
 ```
 
+Two build configurations, deliberately kept apart:
+
+| Target | Flags | Asserts | Purpose |
+|---|---|---|---|
+| tests | `-O2` | **on** | correctness must stay checkable |
+| `bench` | `-O2 -DNDEBUG` | **off** | honest throughput |
+
+`-DNDEBUG` matters because `Matrix::at()` runs two assert comparisons per
+element access and the inner loop does ~109k multiply-accumulates per image —
+that cost must not appear in a quoted throughput number. It must equally never
+be set for the tests, since `assert()` compiled out makes `test_validation`
+pass vacuously.
+
 C++ tests are framework-free: `assert()` plus a `main()` that prints one line
 per test. Expected values for Phase 1–2 are computed by hand before asserts.
-`make smoke` proves the loader + forward shape path on real weights.
 `make test_validation` proves agreement with PyTorch and accuracy vs baseline.
 
 Python (Phase 0), from the repo root:
@@ -101,7 +121,7 @@ python scripts/export_test_cases.py       # write data/test_cases.bin
 ## Layout
 
 ```
-src/        matrix, activations, layer, network, weightloader, main
+src/        matrix, activations, layer, network, weightloader; main = Phase 4 bench
 tests/      unit tests per phase, plus the Phase 3 validation gate
 scripts/    export_weights.py; export_test_cases.py
 data/       weights.bin (committed); MNIST raw + test_cases.bin (generated)

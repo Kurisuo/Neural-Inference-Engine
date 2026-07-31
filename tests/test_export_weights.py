@@ -37,8 +37,14 @@ def test_export_format_roundtrip(tmp_path):
 
 
 def test_model_accuracy():
-    #write the measured number into PROJECT_CONTEXT / validation
-    # 97.33% Accuracy achieved
+    # WARNING: train() builds a FRESH randomly-initialised model, so the number
+    # printed here belongs to THIS run only. It is NOT the accuracy of the model
+    # in data/weights.bin, and it must never be copied into
+    # tests/test_validation.cpp as a baseline -- doing that once put a constant
+    # in the gate that was 39 images away from the model under test.
+    #
+    # The C++ gate derives PyTorch's accuracy at runtime from test_cases.bin
+    # instead. This test only asserts that training works at all.
     model = train()
     
     transform = transforms.Compose(

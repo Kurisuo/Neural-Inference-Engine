@@ -1,29 +1,49 @@
 # Build from repo root:
-#   mingw32-make test_matrix
 #   mingw32-make test
-#   mingw32-make demo
+#   mingw32-make test_validation
+#   mingw32-make bench
 #
 # Engine .cpp units: Matrix, Layer, Network
 # Header-only: activations.h, WeightLoader.h (do not compile as TUs)
+#
+# TWO CONFIGURATIONS, ON PURPOSE:
+#   tests  (CXXFLAGS)  -O2, asserts ON  — correctness must stay checkable
+#   bench  (RELFLAGS)  -O2 + -DNDEBUG   — asserts OFF for honest throughput
+# -DNDEBUG matters: Matrix::at() runs two assert comparisons per element
+# access, three accesses per multiply-accumulate, ~109k MACs per image. It must
+# not be in the numbers you quote. It must ALSO never be set for the tests,
+# because assert() compiled out means test_validation passes vacuously.
 
 CXX      ?= g++
-CXXFLAGS ?= -std=c++17 -Wall -Wextra -I src
-# -static: WinLibs/MinGW DLLs often aren't on PATH when make runs the binary
-LDFLAGS  ?= -static
+CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -I src
+RELFLAGS ?= -std=c++17 -O2 -DNDEBUG -Wall -Wextra -I src
+
+# -static: WinLibs/MinGW DLLs often aren't on PATH when make runs the binary.
+# It does not link on macOS (no static crt0), so keep it Windows-only.
+ifeq ($(OS),Windows_NT)
+  LDFLAGS ?= -static
+else
+  LDFLAGS ?=
+endif
 
 BUILD_DIR := build
+REL_DIR   := build/release
 
 MATRIX_OBJ  := $(BUILD_DIR)/Matrix.o
 LAYER_OBJ   := $(BUILD_DIR)/Layer.o
 NETWORK_OBJ := $(BUILD_DIR)/Network.o
 ENGINE_OBJS := $(MATRIX_OBJ) $(LAYER_OBJ) $(NETWORK_OBJ)
 
+REL_ENGINE_OBJS := $(REL_DIR)/Matrix.o $(REL_DIR)/Layer.o $(REL_DIR)/Network.o
+
 ifeq ($(OS),Windows_NT)
-  MKDIR_CMD = if not exist $(BUILD_DIR) mkdir $(BUILD_DIR)
-  RMDIR_CMD = if exist $(BUILD_DIR) rmdir /S /Q $(BUILD_DIR)
+  MKDIR_CMD     = if not exist $(BUILD_DIR) mkdir $(BUILD_DIR)
+  MKDIR_REL_CMD = if not exist $(subst /,\,$(REL_DIR)) mkdir $(subst /,\,$(REL_DIR))
+  RMDIR_CMD     = if exist $(BUILD_DIR) rmdir /S /Q $(BUILD_DIR)
 else
-  MKDIR_CMD = mkdir -p $(BUILD_DIR)
-  RMDIR_CMD = rm -rf $(BUILD_DIR)
+  MKDIR_CMD     = mkdir -p $(BUILD_DIR)
+  MKDIR_REL_CMD = mkdir -p $(REL_DIR)
+  RMDIR_CMD     = rm -rf $(BUILD_DIR)
 endif
 
 # --- formatting (clang-format, style from .clang-format) ---
@@ -36,17 +56,15 @@ CLANG_FORMAT  ?= $(firstword $(CF_CANDIDATES) clang-format)
 
 FORMAT_FILES := $(wildcard src/*.cpp) $(wildcard src/*.h) $(wildcard tests/*.cpp)
 
-.PHONY: all demo smoke test test_matrix test_activations test_network test_validation clean format format-check compile_commands
+.PHONY: all bench test test_matrix test_activations test_network test_validation clean format format-check compile_commands
 
-all: demo
-
-# Phase 3 smoke: load data/weights.bin, forward a zero 784x1, print digit.
-# Run from repo root so the default path resolves.
-smoke: demo
-	$(BUILD_DIR)/demo
+all: test_validation
 
 $(BUILD_DIR):
 	$(MKDIR_CMD)
+
+$(REL_DIR):
+	$(MKDIR_REL_CMD)
 
 $(MATRIX_OBJ): src/Matrix.cpp src/matrix.h | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) -c src/Matrix.cpp -o $@
@@ -57,8 +75,21 @@ $(LAYER_OBJ): src/Layer.cpp src/layer.h src/matrix.h src/activations.h | $(BUILD
 $(NETWORK_OBJ): src/Network.cpp src/network.h src/layer.h src/matrix.h src/activations.h | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) -c src/Network.cpp -o $@
 
-demo: $(ENGINE_OBJS) src/main.cpp src/weightloader.h | $(BUILD_DIR)
-	$(CXX) $(CXXFLAGS) src/main.cpp $(ENGINE_OBJS) -o $(BUILD_DIR)/demo $(LDFLAGS)
+# --- release objects: same sources, asserts compiled out (bench only) ---
+$(REL_DIR)/Matrix.o: src/Matrix.cpp src/matrix.h | $(REL_DIR)
+	$(CXX) $(RELFLAGS) -c src/Matrix.cpp -o $@
+
+$(REL_DIR)/Layer.o: src/Layer.cpp src/layer.h src/matrix.h src/activations.h | $(REL_DIR)
+	$(CXX) $(RELFLAGS) -c src/Layer.cpp -o $@
+
+$(REL_DIR)/Network.o: src/Network.cpp src/network.h src/layer.h src/matrix.h src/activations.h | $(REL_DIR)
+	$(CXX) $(RELFLAGS) -c src/Network.cpp -o $@
+
+# Phase 4 benchmark. Run from the repo root so data/ paths resolve.
+# Reports throughput AND agreement — see the study bank in src/main.cpp.
+bench: $(REL_ENGINE_OBJS) src/main.cpp src/weightloader.h | $(REL_DIR)
+	$(CXX) $(RELFLAGS) src/main.cpp $(REL_ENGINE_OBJS) -o $(BUILD_DIR)/bench $(LDFLAGS)
+	$(BUILD_DIR)/bench
 
 test_matrix: $(MATRIX_OBJ) tests/test_matrix.cpp | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) tests/test_matrix.cpp $(MATRIX_OBJ) -o $(BUILD_DIR)/test_matrix $(LDFLAGS)

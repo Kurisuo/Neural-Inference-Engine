@@ -30,20 +30,20 @@ This is a **learning + resume project**. Value = Christopher wrote the code.
 
 | Phase | State |
 |---|---|
-| 0 — PyTorch train + export | COMPLETE (Python baseline 0.9733) |
+| 0 — PyTorch train + export | COMPLETE (`test_model_accuracy` retrains a fresh model — its number is NOT the baseline for weights.bin) |
 | 1 — Matrix | COMPLETE |
 | 2 — Activations / Layer / Network | COMPLETE |
-| 3 — WeightLoader + validation | COMPLETE — 100% PyTorch agreement on 10k; C++ acc 96.94%; ~24k img/s @ -O2 on Apple M5 |
+| 3 — WeightLoader + validation | COMPLETE — 100% PyTorch agreement on 10k; C++ acc == PyTorch acc == 9694/10000 exactly; ~24k img/s @ -O2 on Apple M5 |
 | 4 — CPU optimization | NOT STARTED |
 | 5 — CUDA | NOT STARTED |
 
-Resume claim now (Phase 3 earned): *"Built a pure C++ MNIST MLP inference engine with no ML libraries at runtime; validated 100% argmax agreement with PyTorch on the 10k-image test set (C++ accuracy 96.94% vs Python 97.33%); ~24k images/s single-threaded at -O2 on Apple M5 before CPU optimization."*
+Resume claim now (Phase 3 earned): *"Built a pure C++ MNIST MLP inference engine with no ML libraries at runtime; validated 100% argmax agreement with PyTorch on the 10k-image test set, matching the reference model's accuracy exactly (9,694/10,000 for both); ~24k images/s single-threaded at -O2 on Apple M5 before CPU optimization."*
 
 ## Landmines / open blanks
 
 - **Landmine 1:** export writes native `out × in` (layer-1 header `128 × 784`) — pinned in README.
 - **Landmine 2:** `test_cases.bin` = `[u32 count]` then per sample `[784 float32][u32 true_label][u32 py_pred]`, post-Normalize.
-- Python baseline: `0.9733`. C++ measured accuracy on same gate: `0.9694` (Δ 0.0039 &lt; 0.005).
+- **Landmine 3:** NEVER hardcode a Python accuracy constant in `test_validation`. `test_export_weights.py::test_model_accuracy` retrains a fresh model, so its number describes a *different* network than `weights.bin`. The gate derives the baseline at runtime by counting `py_prediction == true_label` in `test_cases.bin`, and asserts exact equality with the C++ count (100% agreement makes them identical by necessity).
 
 ## Immediate next (his work, not yours)
 
