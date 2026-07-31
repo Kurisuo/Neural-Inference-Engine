@@ -1,0 +1,8 @@
+CompileFlags:
+  # Use compile_commands.json in this directory (generate with: make compile_commands).
+  # Its entries set directory=repo root, so -Isrc resolves for src/ and tests/ alike.
+  CompilationDatabase: .
+  Add:
+    - -std=c++17
+    - -Wall
+    - -Wextra

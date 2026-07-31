@@ -30,22 +30,25 @@ This is a **learning + resume project**. Value = Christopher wrote the code.
 
 | Phase | State |
 |---|---|
-| 0 — PyTorch train + export | WORKING (gaps: pytest, measured test accuracy) |
-| 1 — Matrix | IN PROGRESS |
-| 2–6 | NOT STARTED |
+| 0 — PyTorch train + export | COMPLETE (Python baseline 0.9733) |
+| 1 — Matrix | COMPLETE |
+| 2 — Activations / Layer / Network | COMPLETE |
+| 3 — WeightLoader + validation | COMPLETE — 100% PyTorch agreement on 10k; C++ acc 96.94%; ~24k img/s @ -O2 on Apple M5 |
+| 4 — CPU optimization | NOT STARTED |
+| 5 — CUDA | NOT STARTED |
 
-Resume claim now only: *"Completed PyTorch training and binary weight-export pipeline; C++ CPU forward pass in development."*
+Resume claim now (Phase 3 earned): *"Built a pure C++ MNIST MLP inference engine with no ML libraries at runtime; validated 100% argmax agreement with PyTorch on the 10k-image test set (C++ accuracy 96.94% vs Python 97.33%); ~24k images/s single-threaded at -O2 on Apple M5 before CPU optimization."*
 
 ## Landmines / open blanks
 
-- **Landmine 1:** export writes `weight` or `weight.T`? Record in context file — NOT YET DONE.
-- **Landmine 2:** `test_cases.bin` layout — NOT YET RECORDED. Pixels must be post-Normalize.
-- Python test-set accuracy blank — blocks Phase 3.
+- **Landmine 1:** export writes native `out × in` (layer-1 header `128 × 784`) — pinned in README.
+- **Landmine 2:** `test_cases.bin` = `[u32 count]` then per sample `[784 float32][u32 true_label][u32 py_pred]`, post-Normalize.
+- Python baseline: `0.9733`. C++ measured accuracy on same gate: `0.9694` (Δ 0.0039 &lt; 0.005).
 
 ## Immediate next (his work, not yours)
 
-Fix Matrix getters/include/`buff`; write `test_matrix` + Makefile; answer Landmine 1; measure Python accuracy. Then Phase 2.
+Phase 4 — CPU optimization against the Phase 3 throughput baseline (~24k img/s @ -O2).
 
 ## Resume ladder
 
-Only escalate claims after Phase 3 / 4 / 5.4 / 5.5 gates pass — see §7 of `PROJECT_CONTEXT_1.md`.
+Only escalate further claims after Phase 4 / 5.4 / 5.5 gates pass — see §7 of `PROJECT_CONTEXT_1.md`.

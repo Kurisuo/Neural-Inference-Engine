@@ -36,7 +36,7 @@ CLANG_FORMAT  ?= $(firstword $(CF_CANDIDATES) clang-format)
 
 FORMAT_FILES := $(wildcard src/*.cpp) $(wildcard src/*.h) $(wildcard tests/*.cpp)
 
-.PHONY: all demo smoke test test_matrix test_activations test_network test_validation clean format format-check
+.PHONY: all demo smoke test test_matrix test_activations test_network test_validation clean format format-check compile_commands
 
 all: demo
 
@@ -80,6 +80,13 @@ test: test_matrix test_activations test_network
 
 clean:
 	$(RMDIR_CMD)
+
+# IntelliSense / clangd database (regenerate on each machine — paths are absolute).
+compile_commands:
+	@python3 -c 'import json,os; r=os.path.abspath("."); \
+units=["src/Matrix.cpp","src/Layer.cpp","src/Network.cpp","src/main.cpp","tests/test_matrix.cpp","tests/test_activations.cpp","tests/test_network.cpp","tests/test_validation.cpp"]; \
+open("compile_commands.json","w").write(json.dumps([{"directory":r,"file":u,"arguments":["$(CXX)","-std=c++17","-Wall","-Wextra","-Isrc","-c",u]} for u in units], indent=2)); \
+print("wrote compile_commands.json")'
 
 # Rewrite files in place.
 format:

@@ -36,21 +36,36 @@ keep the focus on the dense-layer math.
 | 0 — PyTorch training + weight export | **Complete** — train/export pipeline, pytest suite green; measured test-set accuracy **97.33%** (`0.9733`); export layout pinned as native `out × in` (layer-1 header `128 × 784`) |
 | 1 — `Matrix` | **Complete** — `test_matrix` green (construction, access, multiply, identity, add, transpose) |
 | 2 — Activations / Layer / Network | **Complete** — `test_activations` and `test_network` green (ReLU, argmax traps, layer forward, chained network, predict) |
-| 3 — `WeightLoader` + validation | **In progress** — `load_network` reads `data/weights.bin`; `make smoke` loads real weights and runs a forward pass. Still open: `scripts/export_test_cases.py`, `data/test_cases.bin`, and a green `test_validation` |
+| 3 — `WeightLoader` + validation | **Complete** — `load_network` + `test_validation` green on full MNIST test set (see measured results below) |
 | 4 — CPU optimization | Not started |
 | 5 — CUDA port | Not started |
 
-The engine can load the trained weights and run inference end-to-end. It is
-**not** yet validated sample-by-sample against PyTorch — that is the rest of
-Phase 3. Until `test_validation` passes, do not claim “validated against a
-PyTorch baseline.”
+**Phase 3 gate passed.** The C++ engine is validated sample-by-sample against a
+PyTorch baseline on all 10,000 MNIST test images.
 
-**Python baseline for Phase 3:** `0.9733` (measured on the MNIST test set).
+### Measured Phase 3 results
 
-**Next up:** write `scripts/export_test_cases.py` (normalized pixels + true label
-+ PyTorch argmax per sample), generate `data/test_cases.bin`, then green
-`tests/test_validation.cpp` (agreement with PyTorch ≥ 99.5%, C++ accuracy within
-~0.005 of the Python baseline).
+Host: Apple M5 (arm64), single-threaded. Same `data/weights.bin` +
+`data/test_cases.bin` as `make test_validation`.
+
+| Metric | Value |
+|---|---|
+| PyTorch agreement (`my_pred == py_pred`) | **100%** (10,000 / 10,000) |
+| C++ test accuracy (`my_pred == true_label`) | **96.94%** (9,694 / 10,000) |
+| Python baseline (measured earlier) | **97.33%** (`0.9733`) |
+| \|C++ − Python\| | **0.0039** (&lt; 0.005 gate) |
+| Throughput (`-O2`) | **~24k images/s** (~0.041 ms/image) |
+| Throughput (`-O0`) | **~1.2k images/s** (~0.83 ms/image) |
+
+Naive triple-loop matmul — no SIMD, tiling, or multithreading yet (Phase 4).
+
+**Resume-ready claim (earned):** *Built a pure C++ MNIST MLP inference engine
+with no ML libraries at runtime; validated 100% argmax agreement with PyTorch on
+the 10k-image test set (C++ accuracy 96.94% vs Python 97.33%); ~24k images/s
+single-threaded at `-O2` on Apple M5 before CPU optimization.*
+
+**Next up:** Phase 4 — CPU optimization (cache-friendly matmul, SIMD / OpenMP as
+appropriate), with before/after numbers against the Phase 3 baseline above.
 
 ## Build
 
@@ -62,8 +77,8 @@ make test_matrix        # Phase 1
 make test_activations   # Phase 2
 make test_network       # Phase 2
 make test               # Phases 1–2
-make smoke              # Phase 3 smoke: load weights.bin, forward zeros
-make test_validation    # Phase 3 gate (needs test_cases.bin first)
+make smoke              # load weights.bin, forward zeros (shape smoke)
+make test_validation    # Phase 3 gate (needs data/test_cases.bin)
 make demo               # builds src/main.cpp
 make format             # clang-format, style from .clang-format
 make format-check       # report formatting violations, change nothing
@@ -72,14 +87,15 @@ make clean
 
 C++ tests are framework-free: `assert()` plus a `main()` that prints one line
 per test. Expected values for Phase 1–2 are computed by hand before asserts.
-`make smoke` proves the loader + forward shape path on real weights; it does
-**not** prove agreement with PyTorch.
+`make smoke` proves the loader + forward shape path on real weights.
+`make test_validation` proves agreement with PyTorch and accuracy vs baseline.
 
 Python (Phase 0), from the repo root:
 
 ```
 python -m pytest tests/test_export_weights.py -v
 python scripts/export_weights.py          # train + write data/weights.bin
+python scripts/export_test_cases.py       # write data/test_cases.bin
 ```
 
 ## Layout
@@ -87,11 +103,11 @@ python scripts/export_weights.py          # train + write data/weights.bin
 ```
 src/        matrix, activations, layer, network, weightloader, main
 tests/      unit tests per phase, plus the Phase 3 validation gate
-scripts/    export_weights.py (training + export); export_test_cases.py (todo)
+scripts/    export_weights.py; export_test_cases.py
 data/       weights.bin (committed); MNIST raw + test_cases.bin (generated)
 ```
 
 ## Stack
 
 C++17 for the engine. Python + PyTorch for training and weight export only.
-A CUDA port is planned after the CPU engine is validated and optimized.
+A CUDA port is planned after the CPU engine is optimized.
